@@ -1,0 +1,15 @@
+# Changelog
+
+## Não lançado
+
+Mudanças entram aqui até a próxima versão. Registre o efeito para quem usa o Rotas e vincule a Issue ou o PR quando existir.
+
+## 0.1.0 — publicação inicial
+
+Primeira versão reunida no repositório. Inclui funcionalidades desenvolvidas antes da publicação.
+
+- Chat guiado por destino, datas e número de adultos, com orçamento de hospedagem opcional.
+- Pesquisa de atrações sem chave via Nominatim e Overpass, com Wikipédia como alternativa, e roteiro de até quatro dias.
+- Links externos e comparação manual de até três totais. Aplicar ou remover o teto não reinicia o roteiro.
+- Cotação sob demanda via SerpApi, quando configurada. A amostra resume apenas opções com total informado.
+- Modo de demonstração offline com valores explicitamente fictícios.
