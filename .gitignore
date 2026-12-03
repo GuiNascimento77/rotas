@@ -11,6 +11,8 @@ web-build
 
 # code coverage
 coverage
+/playwright-report/
+/test-results/
 *.lcov
 
 # logs

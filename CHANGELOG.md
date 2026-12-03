@@ -4,6 +4,8 @@
 
 Mudanças entram aqui até a próxima versão. Registre o efeito para quem usa o Rotas e vincule a Issue ou o PR quando existir.
 
+- CI: teste móvel do fluxo sem chave, com provedores simulados. Cobre roteiro e comparação manual antes e depois de aplicar ou remover o teto ([#2](https://github.com/GuiNascimento77/rotas/issues/2)).
+
 ## 0.1.0 — publicação inicial
 
 Primeira versão reunida no repositório. Inclui funcionalidades desenvolvidas antes da publicação.

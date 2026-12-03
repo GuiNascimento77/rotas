@@ -44,7 +44,11 @@ Cada nova cotação pode consumir **uma busca da cota**. Planejar a viagem e alt
 bun test packages/web/src/api/travel/travel.test.ts
 bun run lint
 bun run build
+bun run playwright install --with-deps --only-shell chromium
+bun run test:e2e
 ```
+
+O teste de navegador usa Node.js 20+ e Chromium com viewport móvel. Ele sobe uma instância do Rotas na porta do app (pare `bun run dev` antes), sem chave e com Nominatim e Overpass simulados localmente. Valida que é possível pular o orçamento, comparar dois totais e manter o roteiro e as anotações após aplicar ou remover o teto. O mesmo teste roda no [GitHub Actions](https://github.com/GuiNascimento77/rotas/actions/workflows/ci.yml).
 
 Os testes da integração usam respostas simuladas e não consomem cota. Para testar a pesquisa aberta ao vivo, mantenha `SERPAPI_API_KEY` sem valor e faça uma busca com datas futuras. A chave só é necessária para testar a consulta automática de preços ao vivo.
 
