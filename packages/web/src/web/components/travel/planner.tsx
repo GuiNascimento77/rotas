@@ -5,6 +5,7 @@ import {
   BedDouble,
   CalendarDays,
   Compass,
+  Download,
   ExternalLink,
   LoaderCircle,
   MapPin,
@@ -18,6 +19,7 @@ import { destinationList, resolveDemoCity } from "../../../api/travel/destinatio
 import { planMutation, travelStatusQuery } from "../../queries/travel";
 import { parseBRL, StudyStays } from "./stay-compare";
 import { BudgetEditor, HotelQuote, StayCards } from "./hotel-quote";
+import { itineraryDownload } from "./itinerary-export";
 
 const prompts = [
   "Oi! Eu sou o assistente do Rotas. Pra qual cidade você quer viajar?",
@@ -447,7 +449,11 @@ function TripResult({ data, quoteAvailable }: { data: Result; quoteAvailable: bo
           <p className="source-note">
             Sugestão para os primeiros dias. Confira distâncias, horários e ingressos antes de sair.
           </p>
-          {!data.itinerary.length && (
+          {data.itinerary.length ? (
+            <a className="stay-action itinerary-download" {...itineraryDownload(data)}>
+              <Download size={16} aria-hidden="true" /> Baixar roteiro em Markdown
+            </a>
+          ) : (
             <p className="source-note">Sem atrações para montar um roteiro.</p>
           )}
           {data.itinerary.map((day, i) => (

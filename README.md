@@ -16,7 +16,7 @@ bun run dev
 
 Abra **http://localhost:4200**. Sem chave, experimente **São Paulo, Brasil** ou outra cidade. O Rotas localiza a cidade com Nominatim, busca atrações no OpenStreetMap via Overpass e usa artigos georreferenciados da Wikipédia como alternativa se o Overpass não responder ou não encontrar resultados. A cobertura varia por destino; informe o país para reduzir ambiguidades.
 
-Na aba **Hospedagem**, a Booking.com recebe cidade, datas e número de adultos pelo link de busca. Confirme os parâmetros e as taxas no site de destino. Depois, anote até três totais em reais no Rotas. Mesmo que você tenha escolhido **Ainda não sei quanto gastar** no chat, pode aplicar, alterar ou remover o teto ali mesmo, sem perder o roteiro ou os valores anotados. Nada disso é salvo quando a página é recarregada. A aba **Roteiro** distribui as atrações encontradas pelos primeiros dias.
+Na aba **Hospedagem**, a Booking.com recebe cidade, datas e número de adultos pelo link de busca. Confirme os parâmetros e as taxas no site de destino. Depois, anote até três totais em reais no Rotas. Mesmo que você tenha escolhido **Ainda não sei quanto gastar** no chat, pode aplicar, alterar ou remover o teto ali mesmo, sem perder o roteiro ou os valores anotados. Nada disso é salvo quando a página é recarregada. A aba **Roteiro** distribui as atrações encontradas pelos primeiros dias. Quando houver atrações, clique em **Baixar roteiro em Markdown** para salvar um arquivo `.md` com destino, datas e atrações por dia, com links das fontes. O navegador gera o arquivo na hora, sem login, novas consultas ou envio do roteiro ao servidor.
 
 Para rodar offline com exemplos fixos de Lisboa, Rio de Janeiro e Buenos Aires, defina `ROTAS_MODE=demo` no `.env` da raiz e reinicie. Nesse modo, as faixas são fictícias.
 
@@ -48,7 +48,7 @@ bun run playwright install --with-deps --only-shell chromium
 bun run test:e2e
 ```
 
-O teste de navegador usa Node.js 20+ e Chromium com viewport móvel. Ele sobe uma instância do Rotas na porta do app (pare `bun run dev` antes), sem chave e com Nominatim e Overpass simulados localmente. Valida que é possível pular o orçamento, comparar dois totais e manter o roteiro e as anotações após aplicar ou remover o teto. O mesmo teste roda no [GitHub Actions](https://github.com/GuiNascimento77/rotas/actions/workflows/ci.yml).
+O teste de navegador usa Node.js 20+ e Chromium com viewport móvel. Ele sobe uma instância do Rotas na porta do app (pare `bun run dev` antes), sem chave e com Nominatim e Overpass simulados localmente. Valida o fluxo sem orçamento, a comparação de dois totais, a aplicação e remoção do teto e o conteúdo do roteiro baixado sem nova consulta. O mesmo teste roda no [GitHub Actions](https://github.com/GuiNascimento77/rotas/actions/workflows/ci.yml).
 
 Os testes da integração usam respostas simuladas e não consomem cota. Para testar a pesquisa aberta ao vivo, mantenha `SERPAPI_API_KEY` sem valor e faça uma busca com datas futuras. A chave só é necessária para testar a consulta automática de preços ao vivo.
 
