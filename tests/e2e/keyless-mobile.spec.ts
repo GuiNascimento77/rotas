@@ -133,4 +133,92 @@ test("não oferece download quando não há atrações", async ({ page, baseURL 
   await result.getByRole("button", { name: "Roteiro", exact: true }).click();
   await expect(result.getByText("Sem atrações para montar um roteiro.")).toBeVisible();
   await expect(result.getByRole("link", { name: "Baixar roteiro em Markdown" })).toHaveCount(0);
+  await result.getByRole("button", { name: "Melhor época", exact: true }).click();
+  await expect(
+    result.getByRole("heading", { name: "Guia climático ainda indisponível para este destino" }),
+  ).toBeVisible();
+  await result.getByRole("button", { name: "Orçamento", exact: true }).click();
+  const group = result.getByRole("group", { name: /Cenário A/ });
+  await group.getByLabel("Hospedagem (R$)").fill("900");
+  await expect(result.getByRole("link", { name: "Baixar orçamento em Markdown" })).toBeVisible();
+});
+
+test("compara dois cenários em BRL, mantém a duração e inclui os valores no Markdown", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route(/^https?:/, (route) =>
+    new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort(),
+  );
+  const trip = {
+    destination: "São Paulo, Brasil",
+    arrival: dateIn(20),
+    departure: dateIn(23),
+    adults: 2,
+  };
+  await planTrip(page, trip);
+  const result = page.getByRole("region", { name: "Seu plano de viagem" });
+  const budget = result.getByRole("button", { name: "Orçamento", exact: true });
+  await budget.click();
+  const a = result.getByRole("group", { name: /Cenário A/ });
+  const b = result.getByRole("group", { name: /Cenário B/ });
+  await a.getByLabel("Hospedagem (R$)").fill("1.200,50");
+  await expect(a.getByText("Subtotal do grupo", { exact: true })).toBeVisible();
+  await expect(a.getByText(/Falta cotar: voos de ida e volta, transporte local/)).toBeVisible();
+  await a.getByLabel("Voos de ida e volta (R$)").fill("500");
+  await a.getByLabel("Transporte local (R$)").fill("0");
+  await expect(a.getByText("Total do grupo", { exact: true })).toBeVisible();
+  await expect(a.getByText(/850,25 por pessoa/)).toBeVisible();
+  await b.getByLabel("Hospedagem (R$)").fill("1100");
+  await b.getByLabel("Chegada alternativa").fill(dateIn(27));
+  await expect(b.getByLabel("Hospedagem (R$)")).toHaveValue("");
+  const d = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
+  await expect(
+    b.getByText(`${d.format(new Date(dateIn(27)))} – ${d.format(new Date(dateIn(30)))} · 3 noites`),
+  ).toBeVisible();
+  await b.getByLabel("Hospedagem (R$)").fill("950");
+  await b.getByLabel("Voos de ida e volta (R$)").fill("400");
+  await b.getByLabel("Carro alugado e extras (R$)").fill("200");
+  await expect(result.getByText(/Cenário B: R\$\s150,50 a menos/)).toBeVisible();
+  await expect(result.getByText(/Transporte local: R\$\s200,00 a mais/)).toBeVisible();
+  await result.getByRole("button", { name: "Melhor época", exact: true }).click();
+  await expect(result.getByRole("heading", { name: "Quando ir a São Paulo (SP)?" })).toBeVisible();
+  await result.getByText("Ver os 12 meses", { exact: true }).click();
+  await expect(result.getByRole("row")).toHaveCount(13);
+  await expect(result.getByRole("rowheader", { name: /agosto/i })).toBeVisible();
+  await expect(result.getByRole("link", { name: "Open-Meteo / ERA5" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await budget.click();
+  await expect(b.getByLabel("Hospedagem (R$)")).toHaveValue("950");
+  const [budgetFile] = await Promise.all([
+    page.waitForEvent("download"),
+    result.getByRole("link", { name: "Baixar orçamento em Markdown" }).click(),
+  ]);
+  expect(budgetFile.suggestedFilename()).toBe(`orcamento-${trip.arrival}.md`);
+  const budgetText = await readFile(await budgetFile.path(), "utf8");
+  expect(budgetText).toContain(`Período: ${dateIn(27)} a ${dateIn(30)}`);
+  expect(budgetText).toMatch(/Cenário B: R\$\s150,50 a menos/);
+  await result.getByRole("button", { name: "Roteiro", exact: true }).click();
+  const [routeFile] = await Promise.all([
+    page.waitForEvent("download"),
+    result.getByRole("link", { name: "Baixar roteiro em Markdown" }).click(),
+  ]);
+  const routeText = await readFile(await routeFile.path(), "utf8");
+  expect(routeText).toContain("Museu do Teste");
+  expect(routeText).toContain("## Cenários de orçamento");
+});
+
+test("mostra clima antes de escolher datas só para destinos com dados", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route(/^https?:/, (route) =>
+    new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort(),
+  );
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Destino" }).fill("Recife, PE");
+  await page.getByRole("button", { name: "Enviar resposta" }).click();
+  await page.getByText("Ver melhor época antes de escolher as datas").click();
+  await expect(page.getByRole("heading", { name: "Quando ir a Recife (PE)?" })).toBeVisible();
+  await expect(page.getByText("novembro 25 mm", { exact: true })).toBeVisible();
 });

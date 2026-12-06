@@ -4,6 +4,7 @@ import {
   ArrowUp,
   BedDouble,
   CalendarDays,
+  CloudSun,
   Compass,
   Download,
   ExternalLink,
@@ -17,7 +18,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { dayMs, nightsBetween, type Result, type Trip } from "../../../api/travel/model";
 import { destinationList, resolveDemoCity } from "../../../api/travel/destinations";
 import { planMutation, travelStatusQuery } from "../../queries/travel";
-import { parseBRL, StudyStays } from "./stay-compare";
+import { StudyStays } from "./stay-compare";
+import { emptyScenario, money, parseBRL, scenarioTotals } from "../../lib/trip-budget";
+import { findClimate } from "../../lib/climate";
+import { ClimateGuide } from "./climate-guide";
+import { ScenarioBudget, type Scenarios } from "./scenario-budget";
 import { BudgetEditor, HotelQuote, StayCards } from "./hotel-quote";
 import { itineraryDownload } from "./itinerary-export";
 
@@ -27,11 +32,6 @@ const prompts = [
   "Quantos adultos vão ficar na hospedagem?",
   "Já sabe quanto quer gastar com a estadia toda? Informe um teto em reais ou decida depois.",
 ];
-const money = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-  maximumFractionDigits: 2,
-});
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 const formatDate = (day: string) => dateFmt.format(new Date(day));
 const nowDate = () => new Date().toISOString().slice(0, 10);
@@ -309,6 +309,12 @@ export function Planner() {
                 <ArrowUp size={20} />
               </button>
             </div>
+            {step === 1 && findClimate(destination) && (
+              <details className="climate-details planner-climate">
+                <summary>Ver melhor época antes de escolher as datas</summary>
+                <ClimateGuide destination={destination} arrival={arrival} />
+              </details>
+            )}
             {step === 3 && (
               <button className="budget-skip" type="button" onClick={() => finish()}>
                 Ainda não sei quanto gastar <ArrowRight size={15} />
@@ -341,6 +347,8 @@ export function Planner() {
 
 const tabs = [
   { id: "stays", label: "Hospedagem", icon: BedDouble },
+  { id: "budget", label: "Orçamento", icon: Wallet },
+  { id: "climate", label: "Melhor época", icon: CloudSun },
   { id: "places", label: "Atrações", icon: Compass },
   { id: "itinerary", label: "Roteiro", icon: Route },
 ] as const;
@@ -348,6 +356,11 @@ function TripResult({ data, quoteAvailable }: { data: Result; quoteAvailable: bo
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("stays");
   const { trip, nights } = data;
   const [budget, setBudget] = useState(trip.budget);
+  const [scenarios, setScenarios] = useState<Scenarios>(() => [
+    emptyScenario(trip.arrival, "no-car"),
+    emptyScenario(trip.arrival, "car"),
+  ]);
+  const hasBudget = scenarios.some((scenario) => scenarioTotals(scenario).entered > 0);
   return (
     <section className="results" aria-label="Seu plano de viagem">
       <div className="results-head">
@@ -427,6 +440,34 @@ function TripResult({ data, quoteAvailable }: { data: Result; quoteAvailable: bo
         )}
         <StudyStays trip={trip} budget={budget} location={data.resolvedLocation} />
       </div>
+      {tab === "budget" && (
+        <div className="result-panel">
+          <ScenarioBudget
+            trip={trip}
+            nights={nights}
+            scenarios={scenarios}
+            onChange={(index, edited) =>
+              setScenarios(([a, b]) => (index === 0 ? [edited, b] : [a, edited]))
+            }
+          />
+          {hasBudget && (
+            <a
+              className="stay-action itinerary-download"
+              {...itineraryDownload(data, scenarios, true)}
+            >
+              <Download size={16} aria-hidden="true" /> Baixar orçamento em Markdown
+            </a>
+          )}
+        </div>
+      )}
+      {tab === "climate" && (
+        <div className="result-panel">
+          <ClimateGuide
+            destination={data.resolvedLocation ?? trip.destination}
+            arrival={trip.arrival}
+          />
+        </div>
+      )}
       {tab === "places" && (
         <div className="result-panel">
           {!data.places.length && <p className="source-note">Nenhuma atração para mostrar.</p>}
@@ -450,7 +491,7 @@ function TripResult({ data, quoteAvailable }: { data: Result; quoteAvailable: bo
             Sugestão para os primeiros dias. Confira distâncias, horários e ingressos antes de sair.
           </p>
           {data.itinerary.length ? (
-            <a className="stay-action itinerary-download" {...itineraryDownload(data)}>
+            <a className="stay-action itinerary-download" {...itineraryDownload(data, scenarios)}>
               <Download size={16} aria-hidden="true" /> Baixar roteiro em Markdown
             </a>
           ) : (

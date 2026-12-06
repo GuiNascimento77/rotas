@@ -3,7 +3,7 @@ import { ExternalLink, LoaderCircle, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { quoteSummary, type Stay, type StayDates } from "../../../api/travel/model";
 import { quoteMutation } from "../../queries/travel";
-import { money, parseBRL } from "./stay-compare";
+import { money, parseBRL } from "../../lib/trip-budget";
 
 export function BudgetEditor({
   budget,
