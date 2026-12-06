@@ -1001,6 +1001,10 @@ html {
 .itinerary-day li {
   margin-top: 4px;
 }
+.stay-action.itinerary-download {
+  min-height: 44px;
+  margin-bottom: 4px;
+}
 .result-back {
   font-size: 12px;
 }

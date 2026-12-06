@@ -9,6 +9,9 @@ const providers = Bun.serve({
         { lat: "-23.5505", lon: "-46.6333", display_name: "São Paulo, Brasil" },
       ]);
     }
+    if (url.pathname === "/nominatim" && url.searchParams.get("q") === "Cidade inexistente") {
+      return Response.json([]);
+    }
     if (
       url.pathname === "/overpass" &&
       url.searchParams.get("data")?.includes("-23.55050,-46.63330")

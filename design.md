@@ -15,3 +15,6 @@ Sem chave, o chat informa que consulta atrações, mas não cota hotéis. As aba
 
 ### Orçamento depois da pesquisa
 Na quarta etapa, um botão secundário permite seguir sem teto. Na aba Hospedagem, um campo rotulado permite aplicar ou remover um teto sem recarregar o roteiro. A cotação é um cartão separado da comparação manual: mostra disponibilidade, carregamento, resultado da amostra e instrução para o fallback; valores sem total não recebem selo de orçamento. A edição de teto e os totais manuais permanecem ao alternar abas.
+
+### Exportação do roteiro
+Na aba Roteiro, o link de download usa o mesmo azul e tamanho dos controles do plano e aparece após a nota introdutória, apenas quando há atrações. Mantém o rótulo visível ao lado do ícone e não altera a navegação.

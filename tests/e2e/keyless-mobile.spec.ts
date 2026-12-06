@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
 
 function dateIn(days: number) {
   const date = new Date();
@@ -6,21 +7,10 @@ function dateIn(days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-test("monta roteiro e compara hospedagem no celular sem chave", async ({ page, baseURL }) => {
-  const trip = {
-    destination: "São Paulo, Brasil",
-    arrival: dateIn(20),
-    departure: dateIn(23),
-    adults: 3,
-  };
-  const requests: string[] = [];
-  await page.route(/^https?:/, (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== baseURL) return route.abort();
-    if (url.pathname.startsWith("/api/rpc/travel/")) requests.push(url.pathname.split("/").at(-1)!);
-    return route.continue();
-  });
-
+async function planTrip(
+  page: Page,
+  trip: { destination: string; arrival: string; departure: string; adults: number },
+) {
   await page.goto("/");
   const destination = page.getByRole("textbox", { name: "Destino" });
   const send = page.getByRole("button", { name: "Enviar resposta" });
@@ -39,6 +29,24 @@ test("monta roteiro e compara hospedagem no celular sem chave", async ({ page, b
   const plan = await planResponse;
   expect(plan.ok()).toBe(true);
   expect(plan.request().postDataJSON().json).toStrictEqual(trip);
+}
+
+test("monta roteiro e compara hospedagem no celular sem chave", async ({ page, baseURL }) => {
+  const trip = {
+    destination: "São Paulo, Brasil",
+    arrival: dateIn(20),
+    departure: dateIn(23),
+    adults: 3,
+  };
+  const requests: string[] = [];
+  await page.route(/^https?:/, (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== baseURL) return route.abort();
+    if (url.pathname.startsWith("/api/rpc/travel/")) requests.push(url.pathname.split("/").at(-1)!);
+    return route.continue();
+  });
+
+  await planTrip(page, trip);
 
   const result = page.getByRole("region", { name: "Seu plano de viagem" });
   const unlimited = result.getByText("Sem teto de hospedagem");
@@ -82,5 +90,47 @@ test("monta roteiro e compara hospedagem no celular sem chave", async ({ page, b
   await stays.click();
   await expect(option1).toHaveValue("850");
   await expect(option2).toHaveValue("1.250");
+  const exportLink = result.getByRole("link", { name: "Baixar roteiro em Markdown" });
+  await expect(exportLink).toHaveCount(0);
+  await itinerary.click();
+  const apiRequestsBeforeDownload = [...requests];
+  const [download] = await Promise.all([page.waitForEvent("download"), exportLink.click()]);
+  expect(download.suggestedFilename()).toBe(`roteiro-${trip.arrival}.md`);
+  expect(await readFile(await download.path(), "utf8")).toBe(
+    [
+      "# Roteiro: São Paulo, Brasil",
+      "",
+      `- Chegada: ${trip.arrival}`,
+      `- Saída: ${trip.departure}`,
+      "",
+      "## Dia 1 — Primeiros passos",
+      "",
+      `- [Museu do Teste](<${osmLink}>)`,
+      "",
+      "## Dia 2 — Explore mais de São Paulo",
+      "",
+      "- [Mirante do Teste](<https://www.openstreetmap.org/node/102>)",
+      "",
+      "Localização: [© colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright)",
+      "",
+    ].join("\n"),
+  );
+  expect(requests).toEqual(apiRequestsBeforeDownload);
   expect(requests.filter((request) => request !== "status")).toEqual(["plan"]);
+});
+
+test("não oferece download quando não há atrações", async ({ page, baseURL }) => {
+  await page.route(/^https?:/, (route) =>
+    new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort(),
+  );
+  await planTrip(page, {
+    destination: "Cidade inexistente",
+    arrival: dateIn(20),
+    departure: dateIn(23),
+    adults: 2,
+  });
+  const result = page.getByRole("region", { name: "Seu plano de viagem" });
+  await result.getByRole("button", { name: "Roteiro", exact: true }).click();
+  await expect(result.getByText("Sem atrações para montar um roteiro.")).toBeVisible();
+  await expect(result.getByRole("link", { name: "Baixar roteiro em Markdown" })).toHaveCount(0);
 });
