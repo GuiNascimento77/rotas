@@ -8,6 +8,9 @@ Mudanças entram aqui até a próxima versão. Registre o efeito para quem usa o
 
 - Baixe o roteiro em Markdown com destino, datas e atrações por dia, sem precisar de conta ou fazer uma nova consulta ([#1](https://github.com/GuiNascimento77/rotas/issues/1)).
 
+- Compare dois cenários de viagem com totais manuais de hospedagem, voos de ida e volta e transporte local, incluindo com e sem carro. Veja subtotais, custo por pessoa e diferenças e exporte o orçamento em Markdown.
+- Consulte um guia climático de 1991–2020 para cinco cidades brasileiras, com fonte e método, sem chave de API.
+
 ## 0.1.0 — publicação inicial
 
 Primeira versão reunida no repositório. Inclui funcionalidades desenvolvidas antes da publicação.

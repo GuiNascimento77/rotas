@@ -2,22 +2,7 @@ import { ExternalLink, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { Trip } from "../../../api/travel/model";
 
-export const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-
-export function parseBRL(value: string) {
-  const clean = value
-    .trim()
-    .replace(/^R\$\s*/i, "")
-    .replace(/\s/g, "");
-  if (!/^\d+(?:[,.]\d{1,2})?$/.test(clean) && !/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(clean))
-    return undefined;
-  const number = Number(
-    clean.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(clean)
-      ? clean.replace(/\./g, "").replace(",", ".")
-      : clean,
-  );
-  return number >= 1 && number <= 10_000_000 ? number : undefined;
-}
+import { money, parseBRL } from "../../lib/trip-budget";
 
 export function StudyStays({
   trip,

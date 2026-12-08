@@ -18,3 +18,6 @@ Na quarta etapa, um botão secundário permite seguir sem teto. Na aba Hospedage
 
 ### Exportação do roteiro
 Na aba Roteiro, o link de download usa o mesmo azul e tamanho dos controles do plano e aparece após a nota introdutória, apenas quando há atrações. Mantém o rótulo visível ao lado do ícone e não altera a navegação.
+
+### Orçamento e melhor época
+Duas novas abas reaproveitam o azul do planejador. Orçamento mostra dois cartões de cenário, com total ou subtotal em destaque, campos de valores em BRL e comparação apenas quando ambos estão completos. Os cartões empilham no celular. Melhor época usa dois indicadores com critério explícito e uma tabela compacta de chuva/temperatura; antes das datas, o mesmo guia abre sob demanda. Fonte e período ficam junto aos dados.
